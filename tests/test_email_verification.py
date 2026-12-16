@@ -5,8 +5,6 @@ These tests verify that the GitHubBlueprint correctly handles
 email retrieval and verification for users.
 """
 
-from unittest.mock import MagicMock
-
 import pytest
 
 from jazzband.account.blueprint import GitHubBlueprint
@@ -35,9 +33,9 @@ def github_blueprint(mocker, github_org_name):
 
 
 @pytest.fixture
-def mock_user():
+def mock_user(mocker):
     """Create a mock user for testing."""
-    user = MagicMock()
+    user = mocker.MagicMock()
     user.id = 123
     user.login = "test-user"
     user.email = "test@example.com"

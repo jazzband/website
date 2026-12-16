@@ -8,8 +8,6 @@ These tests cover the member-related methods in GitHubBlueprint, including:
 - Getting member lists with different filters
 """
 
-from unittest.mock import MagicMock
-
 import pytest
 
 from jazzband.account.blueprint import GitHubBlueprint
@@ -43,7 +41,7 @@ def test_join_organization(app, mocker, github_org_name):
         username = "test-user"
 
         # Setup mock response
-        mock_response = MagicMock()
+        mock_response = mocker.MagicMock()
         mock_response.status_code = 200
         mock_response.json.return_value = {
             "state": "active",
@@ -80,14 +78,14 @@ def test_leave_organization(app, mocker, github_org_name):
         username = "test-user"
 
         # Setup mock response
-        mock_response = MagicMock()
+        mock_response = mocker.MagicMock()
         mock_response.status_code = 204  # No content on successful removal
 
         # Create a real instance of GitHubBlueprint
         blueprint = GitHubBlueprint("github_bp", __name__, redirect_to="index")
 
         # Create a mock admin_session and patch the property to return it
-        admin_session_mock = MagicMock()
+        admin_session_mock = mocker.MagicMock()
         admin_session_mock.delete.return_value = mock_response
         mocker.patch.object(
             GitHubBlueprint,
@@ -111,14 +109,14 @@ def test_leave_organization(app, mocker, github_org_name):
         assert result.status_code == 204
 
 
-def test_is_member_returns_true(github_blueprint, github_org_name):
+def test_is_member_returns_true(github_blueprint, github_org_name, mocker):
     """Test checking if a user is a member when they are."""
     blueprint, mock_admin_session = github_blueprint
 
     username = "test-member"
 
     # Setup mock response for a user who is a member
-    mock_response = MagicMock()
+    mock_response = mocker.MagicMock()
     mock_response.status_code = 204  # GitHub returns 204 if the user is a member
     mock_admin_session.get.return_value = mock_response
 
@@ -134,14 +132,16 @@ def test_is_member_returns_true(github_blueprint, github_org_name):
     assert result is True
 
 
-def test_is_member_returns_false_for_non_member(github_blueprint, github_org_name):
+def test_is_member_returns_false_for_non_member(
+    github_blueprint, github_org_name, mocker
+):
     """Test checking if a user is a member when they aren't."""
     blueprint, mock_admin_session = github_blueprint
 
     username = "non-member"
 
     # Setup mock response for a user who is not a member
-    mock_response = MagicMock()
+    mock_response = mocker.MagicMock()
     mock_response.status_code = 404  # GitHub returns 404 if the user is not a member
     mock_admin_session.get.return_value = mock_response
 
