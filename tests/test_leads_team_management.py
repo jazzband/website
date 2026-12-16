@@ -8,8 +8,6 @@ These tests cover:
 - Event listeners for ProjectMembership updates
 """
 
-from unittest.mock import patch
-
 from jazzband.account.blueprint import GitHubBlueprint
 from jazzband.projects.tasks import (
     add_repo_to_members_team,
@@ -225,24 +223,22 @@ def test_add_user_to_team_regular_member(mocker, test_app_context):
     mock_project.leads_team_slug = "test-project-leads"
 
     # Mock User.query.get and Project.query.get
-    with patch("jazzband.projects.tasks.User") as mock_user_class:
-        with patch("jazzband.projects.tasks.Project") as mock_project_class:
-            with patch("jazzband.projects.tasks.github") as mock_github:
-                mock_user_class.query.get.return_value = mock_user
-                mock_project_class.query.get.return_value = mock_project
+    mock_user_class = mocker.patch("jazzband.projects.tasks.User")
+    mock_project_class = mocker.patch("jazzband.projects.tasks.Project")
+    mock_github = mocker.patch("jazzband.projects.tasks.github")
+    mock_user_class.query.get.return_value = mock_user
+    mock_project_class.query.get.return_value = mock_project
 
-                # Mock successful response
-                mock_response = mocker.MagicMock()
-                mock_response.status_code = 200
-                mock_github.join_team = mocker.MagicMock(return_value=mock_response)
+    # Mock successful response
+    mock_response = mocker.MagicMock()
+    mock_response.status_code = 200
+    mock_github.join_team = mocker.MagicMock(return_value=mock_response)
 
-                # Call the task
-                add_user_to_team(user_id, project_id, is_lead)
+    # Call the task
+    add_user_to_team(user_id, project_id, is_lead)
 
-                # Verify join_team was called once (only for main team)
-                mock_github.join_team.assert_called_once_with(
-                    "test-project", "test-user"
-                )
+    # Verify join_team was called once (only for main team)
+    mock_github.join_team.assert_called_once_with("test-project", "test-user")
 
 
 def test_add_user_to_team_lead_member(mocker, test_app_context):
@@ -262,25 +258,25 @@ def test_add_user_to_team_lead_member(mocker, test_app_context):
     mock_project.leads_team_slug = "test-project-leads"
 
     # Mock User.query.get and Project.query.get
-    with patch("jazzband.projects.tasks.User") as mock_user_class:
-        with patch("jazzband.projects.tasks.Project") as mock_project_class:
-            with patch("jazzband.projects.tasks.github") as mock_github:
-                mock_user_class.query.get.return_value = mock_user
-                mock_project_class.query.get.return_value = mock_project
+    mock_user_class = mocker.patch("jazzband.projects.tasks.User")
+    mock_project_class = mocker.patch("jazzband.projects.tasks.Project")
+    mock_github = mocker.patch("jazzband.projects.tasks.github")
+    mock_user_class.query.get.return_value = mock_user
+    mock_project_class.query.get.return_value = mock_project
 
-                # Mock successful responses
-                mock_response = mocker.MagicMock()
-                mock_response.status_code = 200
-                mock_github.join_team = mocker.MagicMock(return_value=mock_response)
+    # Mock successful responses
+    mock_response = mocker.MagicMock()
+    mock_response.status_code = 200
+    mock_github.join_team = mocker.MagicMock(return_value=mock_response)
 
-                # Call the task
-                add_user_to_team(user_id, project_id, is_lead)
+    # Call the task
+    add_user_to_team(user_id, project_id, is_lead)
 
-                # Verify join_team was called twice (main team and leads team)
-                assert mock_github.join_team.call_count == 2
-                calls = mock_github.join_team.call_args_list
-                assert calls[0][0] == ("test-project", "test-lead")
-                assert calls[1][0] == ("test-project-leads", "test-lead")
+    # Verify join_team was called twice (main team and leads team)
+    assert mock_github.join_team.call_count == 2
+    calls = mock_github.join_team.call_args_list
+    assert calls[0][0] == ("test-project", "test-lead")
+    assert calls[1][0] == ("test-project-leads", "test-lead")
 
 
 def test_add_user_to_team_lead_no_leads_team(mocker, test_app_context):
@@ -297,23 +293,21 @@ def test_add_user_to_team_lead_no_leads_team(mocker, test_app_context):
     mock_project.team_slug = "test-project"
     mock_project.leads_team_slug = None  # No leads team
 
-    with patch("jazzband.projects.tasks.User") as mock_user_class:
-        with patch("jazzband.projects.tasks.Project") as mock_project_class:
-            with patch("jazzband.projects.tasks.github") as mock_github:
-                mock_user_class.query.get.return_value = mock_user
-                mock_project_class.query.get.return_value = mock_project
+    mock_user_class = mocker.patch("jazzband.projects.tasks.User")
+    mock_project_class = mocker.patch("jazzband.projects.tasks.Project")
+    mock_github = mocker.patch("jazzband.projects.tasks.github")
+    mock_user_class.query.get.return_value = mock_user
+    mock_project_class.query.get.return_value = mock_project
 
-                mock_response = mocker.MagicMock()
-                mock_response.status_code = 200
-                mock_github.join_team = mocker.MagicMock(return_value=mock_response)
+    mock_response = mocker.MagicMock()
+    mock_response.status_code = 200
+    mock_github.join_team = mocker.MagicMock(return_value=mock_response)
 
-                # Call the task
-                add_user_to_team(user_id, project_id, is_lead)
+    # Call the task
+    add_user_to_team(user_id, project_id, is_lead)
 
-                # Verify join_team was called only once (main team only)
-                mock_github.join_team.assert_called_once_with(
-                    "test-project", "test-lead"
-                )
+    # Verify join_team was called only once (main team only)
+    mock_github.join_team.assert_called_once_with("test-project", "test-lead")
 
 
 def test_remove_user_from_team_lead_member(mocker, test_app_context):
@@ -330,25 +324,25 @@ def test_remove_user_from_team_lead_member(mocker, test_app_context):
     mock_project.team_slug = "test-project"
     mock_project.leads_team_slug = "test-project-leads"
 
-    with patch("jazzband.projects.tasks.User") as mock_user_class:
-        with patch("jazzband.projects.tasks.Project") as mock_project_class:
-            with patch("jazzband.projects.tasks.github") as mock_github:
-                mock_user_class.query.get.return_value = mock_user
-                mock_project_class.query.get.return_value = mock_project
+    mock_user_class = mocker.patch("jazzband.projects.tasks.User")
+    mock_project_class = mocker.patch("jazzband.projects.tasks.Project")
+    mock_github = mocker.patch("jazzband.projects.tasks.github")
+    mock_user_class.query.get.return_value = mock_user
+    mock_project_class.query.get.return_value = mock_project
 
-                # Mock successful responses
-                mock_response = mocker.MagicMock()
-                mock_response.status_code = 204
-                mock_github.leave_team = mocker.MagicMock(return_value=mock_response)
+    # Mock successful responses
+    mock_response = mocker.MagicMock()
+    mock_response.status_code = 204
+    mock_github.leave_team = mocker.MagicMock(return_value=mock_response)
 
-                # Call the task
-                remove_user_from_team(user_id, project_id, is_lead)
+    # Call the task
+    remove_user_from_team(user_id, project_id, is_lead)
 
-                # Verify leave_team was called twice (leads team first, then main team)
-                assert mock_github.leave_team.call_count == 2
-                calls = mock_github.leave_team.call_args_list
-                assert calls[0][0] == ("test-project-leads", "test-lead")
-                assert calls[1][0] == ("test-project", "test-lead")
+    # Verify leave_team was called twice (leads team first, then main team)
+    assert mock_github.leave_team.call_count == 2
+    calls = mock_github.leave_team.call_args_list
+    assert calls[0][0] == ("test-project-leads", "test-lead")
+    assert calls[1][0] == ("test-project", "test-lead")
 
 
 def test_add_user_to_leads_team_success(mocker, test_app_context):
@@ -363,23 +357,21 @@ def test_add_user_to_leads_team_success(mocker, test_app_context):
     mock_project.name = "test-project"
     mock_project.leads_team_slug = "test-project-leads"
 
-    with patch("jazzband.projects.tasks.User") as mock_user_class:
-        with patch("jazzband.projects.tasks.Project") as mock_project_class:
-            with patch("jazzband.projects.tasks.github") as mock_github:
-                mock_user_class.query.get.return_value = mock_user
-                mock_project_class.query.get.return_value = mock_project
+    mock_user_class = mocker.patch("jazzband.projects.tasks.User")
+    mock_project_class = mocker.patch("jazzband.projects.tasks.Project")
+    mock_github = mocker.patch("jazzband.projects.tasks.github")
+    mock_user_class.query.get.return_value = mock_user
+    mock_project_class.query.get.return_value = mock_project
 
-                mock_response = mocker.MagicMock()
-                mock_response.status_code = 200
-                mock_github.join_team = mocker.MagicMock(return_value=mock_response)
+    mock_response = mocker.MagicMock()
+    mock_response.status_code = 200
+    mock_github.join_team = mocker.MagicMock(return_value=mock_response)
 
-                # Call the task
-                add_user_to_leads_team(user_id, project_id)
+    # Call the task
+    add_user_to_leads_team(user_id, project_id)
 
-                # Verify join_team was called
-                mock_github.join_team.assert_called_once_with(
-                    "test-project-leads", "test-lead"
-                )
+    # Verify join_team was called
+    mock_github.join_team.assert_called_once_with("test-project-leads", "test-lead")
 
 
 def test_add_user_to_leads_team_no_leads_team(mocker, test_app_context):
@@ -394,17 +386,17 @@ def test_add_user_to_leads_team_no_leads_team(mocker, test_app_context):
     mock_project.name = "test-project"
     mock_project.leads_team_slug = None
 
-    with patch("jazzband.projects.tasks.User") as mock_user_class:
-        with patch("jazzband.projects.tasks.Project") as mock_project_class:
-            with patch("jazzband.projects.tasks.github") as mock_github:
-                mock_user_class.query.get.return_value = mock_user
-                mock_project_class.query.get.return_value = mock_project
+    mock_user_class = mocker.patch("jazzband.projects.tasks.User")
+    mock_project_class = mocker.patch("jazzband.projects.tasks.Project")
+    mock_github = mocker.patch("jazzband.projects.tasks.github")
+    mock_user_class.query.get.return_value = mock_user
+    mock_project_class.query.get.return_value = mock_project
 
-                # Call the task
-                add_user_to_leads_team(user_id, project_id)
+    # Call the task
+    add_user_to_leads_team(user_id, project_id)
 
-                # Verify join_team was NOT called
-                mock_github.join_team.assert_not_called()
+    # Verify join_team was NOT called
+    mock_github.join_team.assert_not_called()
 
 
 def test_remove_user_from_leads_team_success(mocker, test_app_context):
@@ -419,23 +411,21 @@ def test_remove_user_from_leads_team_success(mocker, test_app_context):
     mock_project.name = "test-project"
     mock_project.leads_team_slug = "test-project-leads"
 
-    with patch("jazzband.projects.tasks.User") as mock_user_class:
-        with patch("jazzband.projects.tasks.Project") as mock_project_class:
-            with patch("jazzband.projects.tasks.github") as mock_github:
-                mock_user_class.query.get.return_value = mock_user
-                mock_project_class.query.get.return_value = mock_project
+    mock_user_class = mocker.patch("jazzband.projects.tasks.User")
+    mock_project_class = mocker.patch("jazzband.projects.tasks.Project")
+    mock_github = mocker.patch("jazzband.projects.tasks.github")
+    mock_user_class.query.get.return_value = mock_user
+    mock_project_class.query.get.return_value = mock_project
 
-                mock_response = mocker.MagicMock()
-                mock_response.status_code = 204
-                mock_github.leave_team = mocker.MagicMock(return_value=mock_response)
+    mock_response = mocker.MagicMock()
+    mock_response.status_code = 204
+    mock_github.leave_team = mocker.MagicMock(return_value=mock_response)
 
-                # Call the task
-                remove_user_from_leads_team(user_id, project_id)
+    # Call the task
+    remove_user_from_leads_team(user_id, project_id)
 
-                # Verify leave_team was called
-                mock_github.leave_team.assert_called_once_with(
-                    "test-project-leads", "test-user"
-                )
+    # Verify leave_team was called
+    mock_github.leave_team.assert_called_once_with("test-project-leads", "test-user")
 
 
 def test_setup_project_leads_team_success(mocker, test_app_context):
@@ -469,41 +459,37 @@ def test_setup_project_leads_team_success(mocker, test_app_context):
 
     mock_project.create_leads_team = mocker.MagicMock(side_effect=set_leads_team_slug)
 
-    with patch("jazzband.projects.tasks.Project") as mock_project_class:
-        with patch("jazzband.projects.tasks.github") as mock_github:
-            mock_project_class.query.get.return_value = mock_project
+    mock_project_class = mocker.patch("jazzband.projects.tasks.Project")
+    mock_github = mocker.patch("jazzband.projects.tasks.github")
+    mock_project_class.query.get.return_value = mock_project
 
-            # Mock successful responses
-            mock_response = mocker.MagicMock()
-            mock_response.status_code = 200
-            mock_github.join_team = mocker.MagicMock(return_value=mock_response)
+    # Mock successful responses
+    mock_response = mocker.MagicMock()
+    mock_response.status_code = 200
+    mock_github.join_team = mocker.MagicMock(return_value=mock_response)
 
-            mock_repo_response = mocker.MagicMock()
-            mock_repo_response.status_code = 204
-            mock_github.add_repo_to_team = mocker.MagicMock(
-                return_value=mock_repo_response
-            )
+    mock_repo_response = mocker.MagicMock()
+    mock_repo_response.status_code = 204
+    mock_github.add_repo_to_team = mocker.MagicMock(return_value=mock_repo_response)
 
-            # Mock get_project_team to return 404 (team doesn't exist)
-            mock_team_response = mocker.MagicMock()
-            mock_team_response.status_code = 404
-            mock_github.get_project_team = mocker.MagicMock(
-                return_value=mock_team_response
-            )
+    # Mock get_project_team to return 404 (team doesn't exist)
+    mock_team_response = mocker.MagicMock()
+    mock_team_response.status_code = 404
+    mock_github.get_project_team = mocker.MagicMock(return_value=mock_team_response)
 
-            # Call the task
-            setup_project_leads_team(project_id)
+    # Call the task
+    setup_project_leads_team(project_id)
 
-            # Verify create_leads_team was called
-            mock_project.create_leads_team.assert_called_once()
+    # Verify create_leads_team was called
+    mock_project.create_leads_team.assert_called_once()
 
-            # Verify both leads were added to the team
-            assert mock_github.join_team.call_count == 2
+    # Verify both leads were added to the team
+    assert mock_github.join_team.call_count == 2
 
-            # Verify repo was added to leads team with maintain permission
-            mock_github.add_repo_to_team.assert_called_once_with(
-                "test-project-leads", "test-project", "maintain"
-            )
+    # Verify repo was added to leads team with maintain permission
+    mock_github.add_repo_to_team.assert_called_once_with(
+        "test-project-leads", "test-project", "maintain"
+    )
 
 
 def test_setup_project_leads_team_no_leads(mocker, test_app_context):
@@ -520,14 +506,14 @@ def test_setup_project_leads_team_no_leads(mocker, test_app_context):
     mock_leads_query.all.return_value = []
     mock_project.lead_members = mock_leads_query
 
-    with patch("jazzband.projects.tasks.Project") as mock_project_class:
-        mock_project_class.query.get.return_value = mock_project
+    mock_project_class = mocker.patch("jazzband.projects.tasks.Project")
+    mock_project_class.query.get.return_value = mock_project
 
-        # Call the task
-        setup_project_leads_team(project_id)
+    # Call the task
+    setup_project_leads_team(project_id)
 
-        # Verify create_leads_team was NOT called
-        mock_project.create_leads_team.assert_not_called()
+    # Verify create_leads_team was NOT called
+    mock_project.create_leads_team.assert_not_called()
 
 
 def test_setup_project_leads_team_finds_existing(mocker, test_app_context):
@@ -548,41 +534,37 @@ def test_setup_project_leads_team_finds_existing(mocker, test_app_context):
     mock_leads_query.all.return_value = [mock_lead]
     mock_project.lead_members = mock_leads_query
 
-    with patch("jazzband.projects.tasks.Project") as mock_project_class:
-        with patch("jazzband.projects.tasks.github") as mock_github:
-            mock_project_class.query.get.return_value = mock_project
+    mock_project_class = mocker.patch("jazzband.projects.tasks.Project")
+    mock_github = mocker.patch("jazzband.projects.tasks.github")
+    mock_project_class.query.get.return_value = mock_project
 
-            # Mock get_project_team to return 200 (manually created team exists)
-            mock_team_response = mocker.MagicMock()
-            mock_team_response.status_code = 200
-            mock_github.get_project_team = mocker.MagicMock(
-                return_value=mock_team_response
-            )
+    # Mock get_project_team to return 200 (manually created team exists)
+    mock_team_response = mocker.MagicMock()
+    mock_team_response.status_code = 200
+    mock_github.get_project_team = mocker.MagicMock(return_value=mock_team_response)
 
-            mock_response = mocker.MagicMock()
-            mock_response.status_code = 200
-            mock_github.join_team = mocker.MagicMock(return_value=mock_response)
+    mock_response = mocker.MagicMock()
+    mock_response.status_code = 200
+    mock_github.join_team = mocker.MagicMock(return_value=mock_response)
 
-            mock_repo_response = mocker.MagicMock()
-            mock_repo_response.status_code = 204
-            mock_github.add_repo_to_team = mocker.MagicMock(
-                return_value=mock_repo_response
-            )
+    mock_repo_response = mocker.MagicMock()
+    mock_repo_response.status_code = 204
+    mock_github.add_repo_to_team = mocker.MagicMock(return_value=mock_repo_response)
 
-            # Mock save to track calls
-            mock_project.save = mocker.MagicMock()
+    # Mock save to track calls
+    mock_project.save = mocker.MagicMock()
 
-            # Call the task
-            setup_project_leads_team(project_id)
+    # Call the task
+    setup_project_leads_team(project_id)
 
-            # Verify get_project_team was called to check for existing team
-            mock_github.get_project_team.assert_called()
+    # Verify get_project_team was called to check for existing team
+    mock_github.get_project_team.assert_called()
 
-            # Verify save was called (to update leads_team_slug)
-            mock_project.save.assert_called()
+    # Verify save was called (to update leads_team_slug)
+    mock_project.save.assert_called()
 
-            # Verify create_leads_team was NOT called (existing team found)
-            mock_project.create_leads_team.assert_not_called()
+    # Verify create_leads_team was NOT called (existing team found)
+    mock_project.create_leads_team.assert_not_called()
 
 
 def test_add_repo_to_members_team_success(mocker, test_app_context):
@@ -590,20 +572,20 @@ def test_add_repo_to_members_team_success(mocker, test_app_context):
     project_name = "test-project"
     permission = "push"
 
-    with patch("jazzband.projects.tasks.github") as mock_github:
-        mock_github.members_team_slug = "members"
+    mock_github = mocker.patch("jazzband.projects.tasks.github")
+    mock_github.members_team_slug = "members"
 
-        mock_response = mocker.MagicMock()
-        mock_response.status_code = 204
-        mock_github.add_repo_to_team = mocker.MagicMock(return_value=mock_response)
+    mock_response = mocker.MagicMock()
+    mock_response.status_code = 204
+    mock_github.add_repo_to_team = mocker.MagicMock(return_value=mock_response)
 
-        # Call the task
-        add_repo_to_members_team(project_name, permission)
+    # Call the task
+    add_repo_to_members_team(project_name, permission)
 
-        # Verify add_repo_to_team was called correctly
-        mock_github.add_repo_to_team.assert_called_once_with(
-            "members", project_name, permission
-        )
+    # Verify add_repo_to_team was called correctly
+    mock_github.add_repo_to_team.assert_called_once_with(
+        "members", project_name, permission
+    )
 
 
 def test_update_all_projects_members_team(mocker, test_app_context):
@@ -619,35 +601,35 @@ def test_update_all_projects_members_team(mocker, test_app_context):
     mock_project2.id = 2
     mock_project2.name = "project2"
 
-    with patch("jazzband.projects.tasks.Project") as mock_project_class:
-        with patch("jazzband.projects.tasks.github") as mock_github:
-            # Mock query to return active projects
-            mock_filter_by = mocker.MagicMock()
-            mock_filter_by.all.return_value = [mock_project1, mock_project2]
-            mock_project_class.query.filter_by.return_value = mock_filter_by
+    mock_project_class = mocker.patch("jazzband.projects.tasks.Project")
+    mock_github = mocker.patch("jazzband.projects.tasks.github")
+    # Mock query to return active projects
+    mock_filter_by = mocker.MagicMock()
+    mock_filter_by.all.return_value = [mock_project1, mock_project2]
+    mock_project_class.query.filter_by.return_value = mock_filter_by
 
-            mock_github.members_team_slug = "members"
+    mock_github.members_team_slug = "members"
 
-            # Mock get_team_repos to return empty list (no existing repos)
-            # This ensures both projects will be added
-            mock_github.get_team_repos = mocker.MagicMock(return_value=[])
+    # Mock get_team_repos to return empty list (no existing repos)
+    # This ensures both projects will be added
+    mock_github.get_team_repos = mocker.MagicMock(return_value=[])
 
-            # Mock successful responses
-            mock_response = mocker.MagicMock()
-            mock_response.status_code = 204
-            mock_github.add_repo_to_team = mocker.MagicMock(return_value=mock_response)
+    # Mock successful responses
+    mock_response = mocker.MagicMock()
+    mock_response.status_code = 204
+    mock_github.add_repo_to_team = mocker.MagicMock(return_value=mock_response)
 
-            # Call the task
-            update_all_projects_members_team(permission, dry_run=False)
+    # Call the task
+    update_all_projects_members_team(permission, dry_run=False)
 
-            # Verify get_team_repos was called to check existing repos
-            mock_github.get_team_repos.assert_called_once_with("members")
+    # Verify get_team_repos was called to check existing repos
+    mock_github.get_team_repos.assert_called_once_with("members")
 
-            # Verify both projects were processed
-            assert mock_github.add_repo_to_team.call_count == 2
-            calls = mock_github.add_repo_to_team.call_args_list
-            assert calls[0][0] == ("members", "project1", "push")
-            assert calls[1][0] == ("members", "project2", "push")
+    # Verify both projects were processed
+    assert mock_github.add_repo_to_team.call_count == 2
+    calls = mock_github.add_repo_to_team.call_args_list
+    assert calls[0][0] == ("members", "project1", "push")
+    assert calls[1][0] == ("members", "project2", "push")
 
 
 def test_update_all_projects_members_team_skips_existing(mocker, test_app_context):
@@ -663,38 +645,36 @@ def test_update_all_projects_members_team_skips_existing(mocker, test_app_contex
     mock_project2.id = 2
     mock_project2.name = "project2"
 
-    with patch("jazzband.projects.tasks.Project") as mock_project_class:
-        with patch("jazzband.projects.tasks.github") as mock_github:
-            # Mock query to return active projects
-            mock_filter_by = mocker.MagicMock()
-            mock_filter_by.all.return_value = [mock_project1, mock_project2]
-            mock_project_class.query.filter_by.return_value = mock_filter_by
+    mock_project_class = mocker.patch("jazzband.projects.tasks.Project")
+    mock_github = mocker.patch("jazzband.projects.tasks.github")
+    # Mock query to return active projects
+    mock_filter_by = mocker.MagicMock()
+    mock_filter_by.all.return_value = [mock_project1, mock_project2]
+    mock_project_class.query.filter_by.return_value = mock_filter_by
 
-            mock_github.members_team_slug = "members"
+    mock_github.members_team_slug = "members"
 
-            # Mock get_team_repos to return project1 with correct permission
-            # project1 should be skipped, only project2 should be added
-            mock_github.get_team_repos = mocker.MagicMock(
-                return_value=[
-                    {
-                        "name": "project1",
-                        "permissions": {"push": True, "pull": True, "admin": False},
-                    }
-                ]
-            )
+    # Mock get_team_repos to return project1 with correct permission
+    # project1 should be skipped, only project2 should be added
+    mock_github.get_team_repos = mocker.MagicMock(
+        return_value=[
+            {
+                "name": "project1",
+                "permissions": {"push": True, "pull": True, "admin": False},
+            }
+        ]
+    )
 
-            # Mock successful responses
-            mock_response = mocker.MagicMock()
-            mock_response.status_code = 204
-            mock_github.add_repo_to_team = mocker.MagicMock(return_value=mock_response)
+    # Mock successful responses
+    mock_response = mocker.MagicMock()
+    mock_response.status_code = 204
+    mock_github.add_repo_to_team = mocker.MagicMock(return_value=mock_response)
 
-            # Call the task
-            update_all_projects_members_team(permission, dry_run=False)
+    # Call the task
+    update_all_projects_members_team(permission, dry_run=False)
 
-            # Verify get_team_repos was called
-            mock_github.get_team_repos.assert_called_once_with("members")
+    # Verify get_team_repos was called
+    mock_github.get_team_repos.assert_called_once_with("members")
 
-            # Verify only project2 was added (project1 was skipped)
-            mock_github.add_repo_to_team.assert_called_once_with(
-                "members", "project2", "push"
-            )
+    # Verify only project2 was added (project1 was skipped)
+    mock_github.add_repo_to_team.assert_called_once_with("members", "project2", "push")

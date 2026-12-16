@@ -5,8 +5,6 @@ These tests focus on the GitHubSessionMixin, GitHubSession, and AdminGitHubSessi
 classes to ensure proper API interaction, rate limit handling, and pagination.
 """
 
-from unittest.mock import MagicMock, patch
-
 import pytest
 import requests
 from requests_oauthlib import OAuth2Session
@@ -52,10 +50,10 @@ def github_session(mocker):
     return session
 
 
-def test_rate_limit_detection(app, github_session):
+def test_rate_limit_detection(app, github_session, mocker):
     """Test that a 403 response with rate limit headers raises a RateLimit exception."""
     # Create a mock response with rate limit headers
-    mock_response = MagicMock()
+    mock_response = mocker.MagicMock()
     mock_response.status_code = 403
     mock_response.headers = {
         "X-RateLimit-Remaining": "0",
@@ -65,16 +63,16 @@ def test_rate_limit_detection(app, github_session):
     mock_response.json.return_value = {"message": "API rate limit exceeded"}
 
     # Mock the parent request method to return our rate-limited response
-    with patch.object(OAuth2Session, "request", return_value=mock_response):
-        # This should raise a RateLimit exception
-        with pytest.raises(RateLimit):
-            github_session.request("GET", "/test")
+    mocker.patch.object(OAuth2Session, "request", return_value=mock_response)
+    # This should raise a RateLimit exception
+    with pytest.raises(RateLimit):
+        github_session.request("GET", "/test")
 
 
-def test_no_rate_limit_with_remaining(app, github_session):
+def test_no_rate_limit_with_remaining(app, github_session, mocker):
     """Test that a 403 response with remaining rate limit doesn't raise a RateLimit exception."""
     # Create a mock response with rate limit headers that show remaining requests
-    mock_response = MagicMock()
+    mock_response = mocker.MagicMock()
     mock_response.status_code = 403
     mock_response.headers = {
         "X-RateLimit-Remaining": "10",  # Still have 10 requests left
@@ -90,18 +88,18 @@ def test_no_rate_limit_with_remaining(app, github_session):
     mock_response.raise_for_status.side_effect = http_error
 
     # Mock the parent request method to return our response
-    with patch.object(OAuth2Session, "request", return_value=mock_response):
-        # The GitHubSession.request method should return the response without raising any exceptions
-        # because X-RateLimit-Remaining is greater than 0
-        response = github_session.request("GET", "/test")
-        assert response.status_code == 403
-        assert response.json()["message"] == "Not rate limited"
+    mocker.patch.object(OAuth2Session, "request", return_value=mock_response)
+    # The GitHubSession.request method should return the response without raising any exceptions
+    # because X-RateLimit-Remaining is greater than 0
+    response = github_session.request("GET", "/test")
+    assert response.status_code == 403
+    assert response.json()["message"] == "Not rate limited"
 
 
-def test_no_rate_limit_header(app, github_session):
+def test_no_rate_limit_header(app, github_session, mocker):
     """Test that a 403 response without rate limit headers doesn't raise a RateLimit exception."""
     # Create a mock response without rate limit headers
-    mock_response = MagicMock()
+    mock_response = mocker.MagicMock()
     mock_response.status_code = 403
     mock_response.headers = {}  # No rate limit headers
     mock_response.json.return_value = {"message": "Not rate limited"}
@@ -113,12 +111,12 @@ def test_no_rate_limit_header(app, github_session):
     mock_response.raise_for_status.side_effect = http_error
 
     # Mock the parent OAuth2Session request method to return our mocked response
-    with patch.object(OAuth2Session, "request", return_value=mock_response):
-        # The GitHubSession.request method should return the response without raising any exceptions
-        # because there are no rate limit headers
-        response = github_session.request("GET", "/test")
-        assert response.status_code == 403
-        assert response.json()["message"] == "Not rate limited"
+    mocker.patch.object(OAuth2Session, "request", return_value=mock_response)
+    # The GitHubSession.request method should return the response without raising any exceptions
+    # because there are no rate limit headers
+    response = github_session.request("GET", "/test")
+    assert response.status_code == 403
+    assert response.json()["message"] == "Not rate limited"
 
 
 def test_pagination_handling(app):
@@ -190,9 +188,9 @@ def test_pagination_with_dict_response(app):
 
 
 @pytest.fixture
-def mock_blueprint():
+def mock_blueprint(mocker):
     """Create a mock blueprint for testing admin sessions."""
-    blueprint = MagicMock()
+    blueprint = mocker.MagicMock()
     blueprint.client_id = "test-client-id"
     blueprint.client_secret = "test-client-secret"
     blueprint.admin_token = "test-admin-token"
@@ -200,16 +198,16 @@ def mock_blueprint():
 
 
 @pytest.fixture
-def mock_admin_session(mock_blueprint):
+def mock_admin_session(mock_blueprint, mocker):
     """Create a mock admin session with GitHub API support."""
-    session = MagicMock()
+    session = mocker.MagicMock()
     session.blueprint = mock_blueprint
     return session
 
 
-def test_relative_url_handling(mock_admin_session, app):
+def test_relative_url_handling(mock_admin_session, app, mocker):
     """Test that relative URLs are handled correctly."""
-    mock_response = MagicMock()
+    mock_response = mocker.MagicMock()
     mock_admin_session.request.return_value = mock_response
 
     # Test using the actual GitHubSessionMixin functionality
@@ -229,9 +227,9 @@ def test_relative_url_handling(mock_admin_session, app):
         assert "repos/jazzband/website" in str(url_arg)
 
 
-def test_absolute_url_handling(mock_admin_session, app):
+def test_absolute_url_handling(mock_admin_session, app, mocker):
     """Test that absolute URLs are handled correctly."""
-    mock_response = MagicMock()
+    mock_response = mocker.MagicMock()
     mock_admin_session.request.return_value = mock_response
 
     # Test using the actual GitHubSessionMixin functionality

@@ -6,7 +6,6 @@ focusing on outcomes rather than implementation details.
 """
 
 import json
-from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -80,7 +79,7 @@ def prepare_project_model(mocker, test_project_name):
     has just been transferred to Jazzband but doesn't have issues enabled yet.
     """
     # Create a mock project without using spec since it requires app context
-    mock_project = MagicMock()
+    mock_project = mocker.MagicMock()
     mock_project.name = test_project_name
     mock_project.has_issues = False
     mock_project.transfer_issue_url = None
@@ -132,11 +131,11 @@ def test_project_has_issues_enabled_after_transfer(
     mock_user_query.filter_by = mock_filter_by
 
     # Run the hooks processing with our mocks
-    with patch("jazzband.projects.tasks.github", mock_github):
-        with patch("jazzband.projects.tasks.User.query", mock_user_query):
-            with patch("flask.current_app.config", {"INTERNAL_PROJECTS": []}):
-                # Process the webhook (this is our business action)
-                update_project_by_hook(mock_redis_hook)
+    mocker.patch("jazzband.projects.tasks.github", mock_github)
+    mocker.patch("jazzband.projects.tasks.User.query", mock_user_query)
+    mocker.patch("flask.current_app.config", {"INTERNAL_PROJECTS": []})
+    # Process the webhook (this is our business action)
+    update_project_by_hook(mock_redis_hook)
 
     # VERIFY THE BUSINESS OUTCOME:
     # 1. GitHub API was called to enable issues
@@ -192,12 +191,12 @@ def test_project_team_setup_continues_even_if_issues_enabling_fails(
     mock_user_query.filter_by = mock_filter_by
 
     # Run the hooks processing with our mocks
-    with patch("jazzband.projects.tasks.github", mock_github):
-        with patch("jazzband.projects.tasks.User.query", mock_user_query):
-            with patch("flask.current_app.config", {"INTERNAL_PROJECTS": []}):
-                with patch("jazzband.projects.tasks.time.sleep", mocker.MagicMock()):
-                    # Process the webhook (this is our business action)
-                    update_project_by_hook(mock_redis_hook)
+    mocker.patch("jazzband.projects.tasks.github", mock_github)
+    mocker.patch("jazzband.projects.tasks.User.query", mock_user_query)
+    mocker.patch("flask.current_app.config", {"INTERNAL_PROJECTS": []})
+    mocker.patch("jazzband.projects.tasks.time.sleep", mocker.MagicMock())
+    # Process the webhook (this is our business action)
+    update_project_by_hook(mock_redis_hook)
 
     # VERIFY THE BUSINESS OUTCOME:
     # 1. GitHub API was called twice to enable issues (retry mechanism)

@@ -7,7 +7,6 @@ including connection issues, rate limiting, and malformed payloads.
 
 import hashlib
 import hmac
-from unittest.mock import MagicMock
 
 from flask import Flask
 import pytest
@@ -49,7 +48,7 @@ def test_github_api_error_handling(mocker):
 def test_rate_limit_handling(mocker):
     """Test that rate limit responses from GitHub API are handled correctly."""
     # Create a mock rate-limited response
-    mock_response = MagicMock()
+    mock_response = mocker.MagicMock()
     mock_response.status_code = 403
     mock_response.headers = {
         "X-RateLimit-Remaining": "0",
@@ -70,7 +69,7 @@ def test_rate_limit_handling(mocker):
 def test_other_api_error_handling(mocker):
     """Test that other API errors are handled gracefully."""
     # Create a mock error response
-    mock_response = MagicMock()
+    mock_response = mocker.MagicMock()
     mock_response.status_code = 500
     mock_response.headers = {}
 
@@ -88,7 +87,7 @@ def test_other_api_error_handling(mocker):
 def test_key_error_handling(mocker):
     """Test that KeyError is handled gracefully."""
     # Create a mock successful response but with missing 'hooks' key
-    mock_response = MagicMock()
+    mock_response = mocker.MagicMock()
     mock_response.status_code = 200
     mock_response.json.return_value = {}  # Missing 'hooks' key
 

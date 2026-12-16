@@ -8,8 +8,6 @@ These tests cover the team-related methods in GitHubBlueprint, including:
 - Getting team information
 """
 
-from unittest.mock import MagicMock
-
 import pytest
 
 from jazzband.account.blueprint import GitHubBlueprint
@@ -48,7 +46,9 @@ def github_blueprint(mocker, github_org_name):
 # Tests for creating and managing GitHub teams
 
 
-def test_create_project_team(github_blueprint, test_project_name, github_org_name):
+def test_create_project_team(
+    github_blueprint, test_project_name, github_org_name, mocker
+):
     """Test that a project team can be created within the members team."""
     blueprint, mock_admin_session = github_blueprint
 
@@ -59,7 +59,7 @@ def test_create_project_team(github_blueprint, test_project_name, github_org_nam
     blueprint.get_members_team_id.return_value = members_team_id
 
     # Setup mock response for team creation
-    mock_response = MagicMock()
+    mock_response = mocker.MagicMock()
     mock_response.status_code = 201
     mock_response.json.return_value = {
         "id": 12345,
@@ -92,14 +92,14 @@ def test_create_project_team(github_blueprint, test_project_name, github_org_nam
     assert result.json()["name"] == test_project_name
 
 
-def test_get_project_team(github_blueprint, test_project_name, github_org_name):
+def test_get_project_team(github_blueprint, test_project_name, github_org_name, mocker):
     """Test retrieving information about a specific team."""
     blueprint, mock_admin_session = github_blueprint
 
     team_slug = test_project_name.lower()
 
     # Setup mock response
-    mock_response = MagicMock()
+    mock_response = mocker.MagicMock()
     mock_response.status_code = 200
     mock_response.json.return_value = {
         "id": 12345,
@@ -131,11 +131,11 @@ def test_get_members_team_id(mocker, github_org_name):
     blueprint.members_team_slug = "members"
 
     # Create a mock response for the team ID
-    mock_team_response = MagicMock()
+    mock_team_response = mocker.MagicMock()
     mock_team_response.json.return_value = {"id": 54321}
 
     # Create a mock admin session
-    mock_admin_session = MagicMock()
+    mock_admin_session = mocker.MagicMock()
     mock_admin_session.get.return_value = mock_team_response
 
     # Set the admin_session property
@@ -166,11 +166,11 @@ def test_get_members_team_id_with_members_team_slug(mocker, github_org_name):
     blueprint.members_team_slug = custom_team_slug
 
     # Create a mock response for the team ID
-    mock_team_response = MagicMock()
+    mock_team_response = mocker.MagicMock()
     mock_team_response.json.return_value = {"id": 98765}
 
     # Create a mock admin session
-    mock_admin_session = MagicMock()
+    mock_admin_session = mocker.MagicMock()
     mock_admin_session.get.return_value = mock_team_response
 
     # Set the admin_session property
@@ -194,14 +194,14 @@ def test_get_members_team_id_with_members_team_slug(mocker, github_org_name):
 # Tests for adding and removing users from teams
 
 
-def test_join_team(github_blueprint, github_org_name):
+def test_join_team(github_blueprint, github_org_name, mocker):
     """Test adding a user to a team."""
     blueprint, mock_admin_session = github_blueprint
     team_slug = "test-team"
     username = "test-user"
 
     # Setup mock response
-    mock_response = MagicMock()
+    mock_response = mocker.MagicMock()
     mock_response.status_code = 200
     mock_response.json.return_value = {
         "state": "active",
@@ -228,14 +228,14 @@ def test_join_team(github_blueprint, github_org_name):
     assert result.json()["state"] == "active"
 
 
-def test_leave_team(github_blueprint, github_org_name):
+def test_leave_team(github_blueprint, github_org_name, mocker):
     """Test removing a user from a team."""
     blueprint, mock_admin_session = github_blueprint
     team_slug = "test-team"
     username = "test-user"
 
     # Setup mock response
-    mock_response = MagicMock()
+    mock_response = mocker.MagicMock()
     mock_response.status_code = 204  # No content on successful removal
     mock_admin_session.delete.return_value = mock_response
 
@@ -311,10 +311,10 @@ def test_get_members(github_blueprint, mocker, github_org_name):
 
     # Mock the methods that fetch additional data
     # When GitHubBlueprint.get_roadies is called, return mock_roadies
-    blueprint.get_roadies = MagicMock(return_value=mock_roadies)
+    blueprint.get_roadies = mocker.MagicMock(return_value=mock_roadies)
 
     # When GitHubBlueprint.get_without_2fa is called, return mock_without_2fa
-    blueprint.get_without_2fa = MagicMock(return_value=mock_without_2fa)
+    blueprint.get_without_2fa = mocker.MagicMock(return_value=mock_without_2fa)
 
     # Setup admin_session.get to return the members
     mock_admin_session.get.return_value = mock_members
